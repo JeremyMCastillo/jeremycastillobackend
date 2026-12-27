@@ -1,3 +1,15 @@
+# jeremycastillo.net CMS
+
+Strapi 5 backend for jeremycastillo.net.
+
+## Publishing articles from pull requests
+
+Blog posts and projects can live as Markdown in `content/`. Merging a pull
+request that adds or changes one publishes it to Strapi through
+`.github/workflows/publish-content.yml`, using the `STRAPI_API_TOKEN`
+repository secret. See [content/README.md](content/README.md) for the file
+format and the token's permissions.
+
 # 🚀 Getting started with Strapi
 
 Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/developer-docs/latest/developer-resources/cli/CLI.html) (CLI) which lets you scaffold and manage your project in seconds.
