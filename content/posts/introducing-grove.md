@@ -5,7 +5,9 @@ writer: Jeremy Castillo
 draft: true
 ---
 
-**[Jeremy: a sentence or two on why you built Grove, in your own words. The repo goes back to 2023, when the app was still called "resolute", if you want to say where it started.]**
+I have a lot of interests, and on a busy day it's easy for one of them to take all my free time while the rest get none. I built Grove to make sure every one of them gets at least some attention.
+
+The idea came from treating free time the way you'd treat a monetary budget. If you decide up front what share of your time each thing gets, you can spend whatever free time you have in a way that feels fulfilling, and hyperfocusing on one task stops stealing time from the others.
 
 Grove is a time-budgeting app for people with more interests than hours. You tell it how much free time you have today, give each thing you want to keep up with a share of it, and start a timer when you sit down to one. Grove shows how much of each share is left, so when one project takes over the whole evening, you can see what the others missed.
 
@@ -29,9 +31,9 @@ There's no account and no sign-in. Your tasks, time logs and settings live in a 
 
 ## Where it stands
 
-**[Jeremy: launch status and timing. Grove isn't in Google Play or the App Store yet. Say when you expect it, or just that it's coming, and whether iPhone comes at the same time or later.]**
+Grove isn't in the app stores yet.
 
-**[Jeremy: pricing. grove.mobile says Grove is free forever, while the Pro plan in the repo adds a paid tier for reports and connectors. Say what you want to commit to publicly, or leave pricing out of this post.]**
+The offline app is free, and it will stay free. A paid Pro tier will add the features that need a server to run, like LLM integration, report exporting and syncing across devices.
 
 You can read more at [grove.mobile](https://grove.mobile).
 
