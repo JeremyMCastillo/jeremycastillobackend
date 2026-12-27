@@ -1,0 +1,96 @@
+name: Publish content to Strapi
+
+# Articles live as Markdown in content/ (see content/README.md).
+# - Pull requests: check the files. No secrets are used.
+# - Push to master (a merged PR): publish the added or changed files to Strapi.
+# - Run workflow (master only): publish some files, or all of them.
+
+on:
+  pull_request:
+    paths:
+      - "content/**"
+      - "scripts/publish-content.mjs"
+      - ".github/workflows/publish-content.yml"
+  push:
+    branches: [master]
+    paths:
+      - "content/**"
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "Files to publish, separated by spaces (for example content/posts/my-post.md). Leave blank to publish every file."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check content files
+        run: node scripts/publish-content.mjs --check --all
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Work out which files to publish
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          INPUT_FILES: ${{ inputs.files }}
+        run: |
+          set -euo pipefail
+          set -f  # no globbing of input words
+          list="$RUNNER_TEMP/content-files.txt"
+          : > "$list"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ -n "$INPUT_FILES" ]; then
+              for f in $INPUT_FILES; do printf '%s\n' "$f" >> "$list"; done
+            else
+              echo "--all" > "$RUNNER_TEMP/content-mode"
+            fi
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+               || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            echo "--all" > "$RUNNER_TEMP/content-mode"
+          else
+            git diff --name-only --diff-filter=AMR "$BEFORE" "$AFTER" -- content/posts content/projects \
+              | grep -E '^content/(posts|projects)/([^/]+\.md|[^/]+/index\.md)$' \
+              | grep -viE '/readme\.md$' >> "$list" || true
+            # A changed image in a post's folder republishes that post.
+            git diff --name-only --diff-filter=AMR "$BEFORE" "$AFTER" -- content/posts content/projects \
+              | sed -nE 's#^(content/(posts|projects)/[^/]+)/[^/]+$#\1/index.md#p' \
+              | while read -r f; do [ -f "$f" ] && printf '%s\n' "$f" >> "$list"; done || true
+            git diff --name-only --diff-filter=D "$BEFORE" "$AFTER" -- content/posts content/projects \
+              | grep -E '\.md$' | while read -r f; do
+                  echo "::warning file=$f::$f was deleted. Its entry stays in Strapi; unpublish or delete it in the admin if you want it gone."
+                done || true
+          fi
+          sort -u -o "$list" "$list"
+          echo "Files to publish:"; cat "$list"; [ -f "$RUNNER_TEMP/content-mode" ] && echo "(all files)" || true
+
+      - name: Publish to Strapi
+        env:
+          STRAPI_URL: ${{ vars.STRAPI_URL || 'https://admin.jeremycastillo.net' }}
+          STRAPI_API_TOKEN: ${{ secrets.STRAPI_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -f "$RUNNER_TEMP/content-mode" ]; then
+            node scripts/publish-content.mjs --all
+          else
+            node scripts/publish-content.mjs --list-file "$RUNNER_TEMP/content-files.txt"
+          fi
