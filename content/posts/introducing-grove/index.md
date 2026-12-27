@@ -2,6 +2,8 @@
 title: Introducing Grove
 description: Grove is a small app that splits the free time you have each day across the things you want to keep up with, and times each one as you go.
 writer: Jeremy Castillo
+hero_image: hero.png
+hero_image_alt: The Grove leaf logo beside the app name and its tagline, Own your time.
 draft: true
 ---
 
