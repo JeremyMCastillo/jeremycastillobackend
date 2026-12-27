@@ -3,6 +3,8 @@ title: Moving my site to Cloudflare Pages
 description: Why jeremycastillo.net now builds on Cloudflare Pages while Strapi stays on my home server, and how new posts get published.
 writer: Jeremy Castillo
 draft: false
+hero_image: hero.jpg
+hero_image_alt: Illustration of a house with a small server in its window, and a dotted path leading up to a cloud holding a web page
 ---
 
 Until this week, everything behind jeremycastillo.net ran on a server in my house. Strapi held the content, a Jenkins job built the Next.js frontend, and nginx served both. That setup had one weak spot: when the home server was down, so was the site.
