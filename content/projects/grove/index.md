@@ -4,7 +4,7 @@ description: "Roles: Designer, Developer. A time-budgeting mobile app built with
 writer: Jeremy Castillo
 hero_image: hero.png
 hero_image_alt: Three Grove screens in dark mode, showing leaf weights for each task, running timers, and the activity chart
-draft: true
+draft: false
 ---
 
 Grove is a mobile app I'm building to make sure all of my interests get at least some attention during a busy day. It isn't in the app stores yet. This page covers the ideas behind it and some of the pieces that make it work.
